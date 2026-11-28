@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ПрактичнаРобота2БровинськийМ23пр2Theme {
-                BookListScreen()
+                AppNavigation()
             }
         }
     }

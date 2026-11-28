@@ -1,6 +1,5 @@
 package com.example.booklibrary
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,32 +12,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
-private val Cream = Color(0xFFF0E4B6)      // верхняя панель
-private val Khaki = Color(0xFFA79A6B)      // текст и иконки на панели, кнопка
-private val CardBg = Color(0xFFF8F3E3)     // фон карточки
-private val TextDark = Color(0xFF4A3A22)   // название книги
-private val WoodBrush = Brush.verticalGradient(
+val Cream = Color(0xFFF0E4B6)      // верхняя панель
+val Khaki = Color(0xFFA79A6B)      // текст и иконки на панели, кнопка
+val CardBg = Color(0xFFF8F3E3)     // фон карточки
+val TextDark = Color(0xFF4A3A22)   // название книги
+val WoodBrush = Brush.verticalGradient(
     listOf(Color(0xFFD9A864), Color(0xFFC08545))   // «дерево»
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookListScreen() {
-    val items = listOf(
-        Book("Кобзар", "Тарас Шевченко", "Збірка поезій.", ReadingStatus.READ, 100),
-        Book("Intermezzo", "Михайло Коцюбинський", "Лірична новела.", ReadingStatus.READ, 100),
-        Book("Лісова пісня", "Леся Українка", "Драма-феєрія.", ReadingStatus.READING, 45),
-        Book("Тіні забутих предків", "Михайло Коцюбинський", "Повість про Карпати.", ReadingStatus.READING, 15),
-        Book("Захар Беркут", "Іван Франко", "Історична повість.", ReadingStatus.READING, 70),
-        Book("Маруся", "Григорій Квітка-Основ'яненко", "Сентиментальна повість.", ReadingStatus.READING, 5)
-    )
-
+fun BookListScreen(onBookClick: (Int) -> Unit = {}) {
     var query by remember { mutableStateOf("") }
-    val context = LocalContext.current
-    val filtered = items.filter { it.title.contains(query, ignoreCase = true) }
+    val filtered = sampleBooks.filter { it.title.contains(query, ignoreCase = true) }
 
     Scaffold(
         topBar = {
@@ -80,6 +68,9 @@ fun BookListScreen() {
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(filtered) { book ->
+                    // id = позиція в ПОВНОМУ списку, а не у відфільтрованому
+                    val id = sampleBooks.indexOf(book)
+
                     Column {
                         // линия прогресса: белая заливка слева направо
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -98,6 +89,7 @@ fun BookListScreen() {
                         Spacer(Modifier.height(4.dp))
 
                         Card(
+                            onClick = { onBookClick(id) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = CardBg)
                         ) {
@@ -109,9 +101,7 @@ fun BookListScreen() {
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Button(
-                                    onClick = {
-                                        Toast.makeText(context, "Відкрито: ${book.title}", Toast.LENGTH_SHORT).show()
-                                    },
+                                    onClick = { onBookClick(id) },
                                     colors = ButtonDefaults.buttonColors(containerColor = Khaki, contentColor = Color.White)
                                 ) { Text("Детальніше") }
                             }
