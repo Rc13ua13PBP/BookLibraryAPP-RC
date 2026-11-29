@@ -13,6 +13,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 val Cream = Color(0xFFF0E4B6)      // верхняя панель
 val Khaki = Color(0xFFA79A6B)      // текст и иконки на панели, кнопка
@@ -24,9 +26,11 @@ val WoodBrush = Brush.verticalGradient(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookListScreen(onBookClick: (Int) -> Unit = {}) {
-    var query by remember { mutableStateOf("") }
-    val filtered = sampleBooks.filter { it.title.contains(query, ignoreCase = true) }
+fun BookListScreen(
+    onBookClick: (Int) -> Unit = {},
+    viewModel: BookListViewModel = viewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -47,8 +51,8 @@ fun BookListScreen(onBookClick: (Int) -> Unit = {}) {
                 .padding(12.dp)
         ) {
             OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
                 label = { Text("Пошук за назвою") },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
@@ -67,9 +71,9 @@ fun BookListScreen(onBookClick: (Int) -> Unit = {}) {
             Spacer(Modifier.height(12.dp))
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(filtered) { book ->
+                items(state.filteredBooks) { book ->
                     // id = позиція в ПОВНОМУ списку, а не у відфільтрованому
-                    val id = sampleBooks.indexOf(book)
+                    val id = state.books.indexOf(book)
 
                     Column {
                         // линия прогресса: белая заливка слева направо
