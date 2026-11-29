@@ -1,10 +1,14 @@
 package com.example.booklibrary
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.booklibrary.data.BookRepositoryImpl
+import com.example.booklibrary.domain.GetBooksUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class BookListUiState(
     val books: List<Book> = emptyList(),
@@ -15,21 +19,25 @@ data class BookListUiState(
         get() = books.filter { it.title.contains(query, ignoreCase = true) }
 }
 
-class BookListViewModel : ViewModel() {
+class BookListViewModel(
+    private val getBooks: GetBooksUseCase = GetBooksUseCase(BookRepositoryImpl())
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(BookListUiState(books = initialBooks()))
+    private val _uiState = MutableStateFlow(BookListUiState(isLoading = true))
     val uiState: StateFlow<BookListUiState> = _uiState.asStateFlow()
+
+    init {
+        loadBooks()
+    }
+
+    private fun loadBooks() {
+        viewModelScope.launch {
+            val books = getBooks()
+            _uiState.update { it.copy(books = books, isLoading = false) }
+        }
+    }
 
     fun onQueryChange(newQuery: String) {
         _uiState.update { it.copy(query = newQuery) }
     }
-
-    private fun initialBooks() = listOf(
-        Book("Кобзар", "Тарас Шевченко", "Збірка поезій.", ReadingStatus.READ, 100),
-        Book("Intermezzo", "Михайло Коцюбинський", "Лірична новела.", ReadingStatus.READ, 100),
-        Book("Лісова пісня", "Леся Українка", "Драма-феєрія.", ReadingStatus.READING, 45),
-        Book("Тіні забутих предків", "Михайло Коцюбинський", "Повість про Карпати.", ReadingStatus.READING, 15),
-        Book("Захар Беркут", "Іван Франко", "Історична повість.", ReadingStatus.READING, 70),
-        Book("Маруся", "Григорій Квітка-Основ'яненко", "Сентиментальна повість.", ReadingStatus.READING, 5)
-    )
 }
